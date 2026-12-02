@@ -1,9 +1,12 @@
 <main class="auth-page">
   <div class="auth-card" data-controller="friend-room" data-friend-room-code-value="<%= @room[:code] %>"
-       data-friend-room-player-slot-value="<%= @room[:player_slot] %>">
+       data-friend-room-player-slot-value="<%= @room[:player_slot] %>"
+       data-friend-room-matchmaking-value="<%= @room[:matchmaking] %>">
     <%= link_to "TIC TAC TOE", root_path, class: "auth-brand" %>
-    <h1>Friend Room</h1>
-    <p>Share this code with your friend: <strong><%= @room[:code] %></strong></p>
+    <h1><%= @room[:matchmaking] ? "Match Found!" : "Friend Room" %></h1>
+    <% unless @room[:matchmaking] %>
+      <p>Share this code with your friend: <strong><%= @room[:code] %></strong></p>
+    <% end %>
     <p role="status" aria-live="polite" data-friend-room-target="status">Connecting to room...</p>
     <ul data-friend-room-target="players"></ul>
     <p role="status" aria-live="polite" data-friend-room-target="gameStatus">Waiting for the room...</p>
@@ -17,6 +20,6 @@
     <button type="button" class="auth-submit" data-friend-room-target="rematch"
             data-action="friend-room#requestRematch" hidden disabled>Request rematch</button>
     <p role="status" data-friend-room-target="rematchStatus"></p>
-    <p class="auth-links"><%= link_to "Leave room", friend_rooms_path %></p>
+    <p class="auth-links"><%= link_to "Leave room", @room[:matchmaking] ? root_path : friend_rooms_path %></p>
   </div>
 </main>
