@@ -1,0 +1,23 @@
+<main class="auth-page">
+  <div class="auth-card">
+    <%= link_to "TIC TAC TOE", root_path, class: "auth-brand" %>
+    <h1>Find a Match</h1>
+    <p class="auth-intro">Looking for an opponent...</p>
+
+    <div id="matchmaking-status" class="matchmaking-status">
+      <div class="loading-spinner"></div>
+      <p id="status-message">Searching for opponent...</p>
+    </div>
+
+    <button id="cancel-button" class="auth-submit cancel-btn">Cancel Matchmaking</button>
+
+    <p class="auth-links"><%= link_to "Back to homepage", root_path %></p>
+  </div>
+</main>
+
+<script>
+  // Initialize matchmaking channel on this page
+  if (window.initMatchmaking) {
+    window.initMatchmaking()
+  }
+</script>

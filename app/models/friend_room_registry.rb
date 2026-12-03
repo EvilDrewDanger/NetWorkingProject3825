@@ -20,7 +20,7 @@ class FriendRoomRegistry
     @random = random
   end
 
-  def create(user)
+  def create(user, matchmaking: false)
     @mutex.synchronize do
       begin
         code = Array.new(CODE_LENGTH) { CODE_CHARACTERS[@random.random_number(CODE_CHARACTERS.length)] }.join
@@ -29,7 +29,7 @@ class FriendRoomRegistry
       first_mark = @random.random_number(2).zero? ? "X" : "O"
       room = {
         code: code, players: { user.id => player(user, first_mark) }, version: 0,
-        board: Array.new(9), turn: "X", result: nil, rematch_votes: Set.new
+        board: Array.new(9), turn: "X", result: nil, rematch_votes: Set.new, matchmaking: matchmaking
       }
       @rooms[code] = room
       schedule_expiry(room)
@@ -158,7 +158,8 @@ class FriendRoomRegistry
       end,
       board: room[:board].dup,
       turn: room[:turn],
-      result: room[:result]
+      result: room[:result],
+      matchmaking: room[:matchmaking]
     }
   end
 
