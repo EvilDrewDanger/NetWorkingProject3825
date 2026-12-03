@@ -11,12 +11,18 @@ document.addEventListener("turbo:load", () => {
 
   let board = Array(9).fill("")
   let gameOver = false
+  const scores = { you: 0, computer: 0, draws: 0 } //running tally
+
 
   const winningCombinations = [
     [0, 1, 2], [3, 4, 5], [6, 7, 8],
     [0, 3, 6], [1, 4, 7], [2, 5, 8],
     [0, 4, 8], [2, 4, 6]
   ]
+
+    function showScores() {
+    if (scoreboard) scoreboard.textContent = `You: ${scores.you} | Computer: ${scores.computer} | Draws: ${scores.draws}`
+  }
 
   // Check whether either player has won
   function checkWinner() {
@@ -38,14 +44,19 @@ document.addEventListener("turbo:load", () => {
 
     if (winner === "X") {
       turnMessage.textContent = "You win!"
+      scores.you++ // CHANGE
     } else if (winner === "O") {
       turnMessage.textContent = "Computer wins!"
+      scores.computer++ // CHANGE
     } else {
       turnMessage.textContent = "It's a draw!"
+      scores.draws++ // CHANGE
     }
 
+    showScores() // CHANGE
     cells.forEach(cell => cell.disabled = true)
   }
+
 
   // Update the board displayed in the browser
   function updateBoard() {
@@ -160,4 +171,5 @@ document.addEventListener("turbo:load", () => {
   })
 
   updateBoard()
+  showScores()
 })
