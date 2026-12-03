@@ -2,11 +2,14 @@ import { Controller } from "@hotwired/stimulus"
 import consumer from "channels/consumer"
 
 export default class extends Controller {
-  static targets = ["status", "players", "gameStatus", "error", "cell", "rematch", "rematchStatus"]
+  static targets = ["status", "players", "gameStatus", "error", "cell", "rematch", "rematchStatus","scoreboard"]
   static values = { code: String, playerSlot: Number }
 
   connect() {
     this.version = -1
+    this.scores = { you: 0, friend: 0, draws: 0 } //running tally
+    this.lastResult = undefined //prevents double-counting a game
+
     this.subscription = consumer.subscriptions.create(
       { channel: "FriendRoomChannel", code: this.codeValue },
       {
@@ -78,8 +81,16 @@ export default class extends Controller {
     }
 
     const player = room.players[this.playerSlotValue]
+    if (this.lastResult === null && room.result) { 
+      if (room.result === "draw") this.scores.draws++ 
+      else if (room.result === player.mark) this.scores.you++ 
+      else this.scores.friend++ 
+    } 
+    this.lastResult = room.result || null 
+    this.scoreboardTarget.textContent = `You: ${this.scores.you} | Friend: ${this.scores.friend} | Draws: ${this.scores.draws}` // CHANGE: display scores
     const bothConnected = room.players.length === 2 && room.players.every(entry => entry.online)
     const canPlay = bothConnected && !room.result && room.turn === player.mark
+
 
     this.cellTargets.forEach((cell, index) => {
       const mark = room.board[index]
